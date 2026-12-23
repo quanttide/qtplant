@@ -1,0 +1,55 @@
+:root {
+  --ink: #211b16;
+  --ink-soft: #6b6259;
+  --line: #e7ded5;
+  --bg: #faf7f3;
+  --card: #ffffff;
+  --accent: #8a4a22;
+  --accent-soft: #f6ece3;
+  --accent-line: #e6c9ae;
+  --green: #1c6b3f;
+  --green-soft: #eef7f0;
+  --red: #b3261e;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(33, 27, 22, 0.04), 0 6px 18px rgba(33, 27, 22, 0.05);
+  font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 手机上动手优先：所有可点区域不小于 44px，输入框字号不小于 16px（iOS 不缩放） */
+input {
+  font-size: 16px;
+}

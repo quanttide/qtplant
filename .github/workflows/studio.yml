@@ -1,0 +1,36 @@
+name: Studio CI
+
+# 工厂工作台（Flutter）：静态检查与测试。桌面/Web 产物暂不发布。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/studio/**'
+      - '.github/workflows/studio.yml'
+    tags: ['studio/*']
+  pull_request:
+    paths:
+      - 'src/studio/**'
+      - '.github/workflows/studio.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          # 钉版本：浮动 stable 曾把本地能过的 analyze 打红（新版把 material.dart 标废弃）
+          flutter-version: 3.44.9
+          channel: stable
+          cache: true
+      - name: Pub get
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze
+      - name: Test
+        run: flutter test

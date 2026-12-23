@@ -1,0 +1,36 @@
+name: Provider CI
+
+# 工厂中心的接口端（Go，标准库 only）：构建、静态检查与测试。
+# tag provider/* 触发同一条流水线；部署（FC + 网关登记）等这端有了第一个真实资源再接。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/provider/**'
+      - '.github/workflows/provider.yml'
+    tags: ['provider/*']
+  pull_request:
+    paths:
+      - 'src/provider/**'
+      - '.github/workflows/provider.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/provider
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: src/provider/go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test ./...
+      - name: Build
+        run: go build ./...

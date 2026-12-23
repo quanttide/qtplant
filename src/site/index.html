@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>量潮工厂中心 | 一家工厂，一页说清</title>
+<meta name="description" content="量潮工厂中心：把制造工厂的产能、产品与联系方式收在一页里，给采购、客户与课堂复用。">
+<style>
+  :root{
+    --steel:#1f3a4d;
+    --deep:#12283a;
+    --mist:#cfdde6;
+    --amber:#a85e12;
+    --amber-soft:#f7e9d5;
+    --paper:#f5f4f0;
+    --white:#ffffff;
+    --ink:#1b2328;
+    --muted:#58646c;
+    --line:#d9dfe1;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+    background:var(--paper);color:var(--ink);line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-weight:800;line-height:1.15;letter-spacing:-.01em}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 36px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em}
+
+  /* 顶栏 */
+  .site-head{background:var(--white);border-bottom:1px solid var(--line)}
+  .site-head .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .wordmark{font-weight:800;font-size:18px;letter-spacing:-.01em}
+  .wordmark em{
+    font-style:normal;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:11px;letter-spacing:.16em;color:var(--amber);margin-left:10px;font-weight:500;
+  }
+  .nav{display:flex;gap:24px;font-size:13px;color:var(--muted)}
+  .nav a:hover{color:var(--amber)}
+
+  /* 封面 */
+  .cover{background:var(--steel);color:#fff;padding:32px 0 28px}
+  .cover .meta{
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;
+    letter-spacing:.18em;color:var(--mist);
+  }
+  .hero{display:grid;grid-template-columns:1.25fr .95fr;gap:44px;align-items:end;margin-top:22px}
+  .hero h1{font-size:clamp(32px,5vw,50px);letter-spacing:-.02em}
+  .claim{margin-top:12px;font-size:15px;color:var(--mist);max-width:34em}
+  .who{border-left:1px solid rgba(255,255,255,.2);padding-left:26px}
+  .who .who-label{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;
+    letter-spacing:.18em;color:var(--mist);margin-bottom:8px;
+  }
+  .who ul{list-style:none;display:grid;gap:6px;font-size:13px;color:var(--mist)}
+  .who strong{color:#fff;font-weight:700}
+  @media(max-width:820px){
+    .hero{grid-template-columns:1fr;gap:22px;align-items:start}
+    .who{border-left:none;border-top:1px solid rgba(255,255,255,.2);padding:14px 0 0;width:100%}
+  }
+
+  /* 已收录 */
+  .plants{padding-top:20px;padding-bottom:6px}
+  .slabel{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;
+    font-size:10.5px;color:var(--amber);
+    border-bottom:1px solid var(--line);padding-bottom:10px;
+  }
+  .slabel span:last-child{color:var(--muted)}
+
+  .plant{
+    display:grid;grid-template-columns:1.05fr 1.3fr 1.1fr 1fr;gap:22px;
+    padding:14px 0;border-bottom:1px solid var(--line);
+  }
+  .plant h3{font-size:19px;letter-spacing:-.01em}
+  .badge{
+    display:inline-block;vertical-align:2px;margin-left:8px;
+    padding:1px 6px;font-size:10px;font-weight:600;letter-spacing:.1em;
+    color:var(--amber);background:var(--amber-soft);border:1px solid #e3c79f;
+  }
+  .sub{
+    margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:10.5px;letter-spacing:.12em;color:var(--muted);
+  }
+  .addr,.plant p{font-size:13px;color:var(--ink)}
+  .addr{margin-top:6px;color:var(--muted)}
+  .lbl{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;
+    letter-spacing:.16em;color:var(--amber);margin-bottom:5px;
+  }
+  .note{margin-top:5px;font-size:12px;color:var(--muted)}
+  .prod{list-style:none;display:grid;gap:3px;font-size:13px}
+  .prod li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding-bottom:2px}
+  .prod li:last-child{border-bottom:none}
+  .prod .p{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .fallback{font-size:13.5px;color:var(--muted);padding:16px 0}
+  .fallback a{color:var(--amber);border-bottom:1px solid var(--amber)}
+  .disclaim{margin-top:10px;font-size:12px;color:var(--muted)}
+  @media(max-width:920px){
+    .plant{grid-template-columns:1fr 1fr;gap:14px 20px}
+  }
+  @media(max-width:560px){
+    .wrap{padding:0 18px}
+    .plant{grid-template-columns:1fr;gap:10px}
+    .prod li{max-width:22em}
+  }
+
+  /* 页脚 */
+  .site-foot{background:var(--deep);color:var(--mist);margin-top:16px;padding:14px 0}
+  .site-foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;letter-spacing:.12em}
+  .site-foot a{color:#fff;border-bottom:1px solid rgba(207,221,230,.45)}
+  .site-foot a:hover{border-color:#fff}
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="wordmark" href="/">量潮工厂中心<em>PLANT</em></a>
+    <nav class="nav">
+      <a href="#plants">已收录</a>
+      <a href="data/schema.md">收录规范</a>
+      <a href="data/plants.json">数据</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="cover">
+    <div class="wrap">
+      <div class="meta">
+        <span>FACTORY CENTER · 一家经营单元一家厂</span>
+        <span>VOL. 001</span>
+      </div>
+      <div class="hero">
+        <div>
+          <h1>一家工厂，<br>一页说清。</h1>
+          <p class="claim">做什么、产多少、供什么货、怎么找到人——四件事，一页讲完。</p>
+        </div>
+        <div class="who">
+          <div class="who-label">给谁用 / WHO IT'S FOR</div>
+          <ul>
+            <li><strong>采购</strong>　先看产能和产品，再决定要不要联系。</li>
+            <li><strong>客户</strong>　转发一页链接，比翻十页画册快。</li>
+            <li><strong>课堂</strong>　制造业课程拿真实工厂当案例。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="plants" class="plants">
+    <div class="wrap">
+      <div class="slabel"><span>已收录</span><span id="count">PLANTS</span></div>
+      <div id="plant-list" class="list" aria-live="polite">
+        <p class="fallback">正在读取工厂数据…… 如果没有显示，请直接看 <a href="data/plants.json">data/plants.json</a>。</p>
+      </div>
+      <p class="disclaim" id="disclaim" hidden>带「示例」标记的是虚构样例，只用于演示字段怎么填；收录第一家真实工厂后会替换掉。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>量潮工厂中心 · A QUANTTIDE PROJECT</span>
+    <span><a href="data/plants.json">plants.json</a>　/　<a href="data/schema.md">收录规范</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var list = document.getElementById('plant-list');
+  var count = document.getElementById('count');
+  var disclaim = document.getElementById('disclaim');
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function column(label, extra) {
+    var col = el('div', 'col');
+    if (label) col.appendChild(el('div', 'lbl', label));
+    if (extra) col.appendChild(extra);
+    return col;
+  }
+
+  function render(plants) {
+    list.textContent = '';
+    count.textContent = String(plants.length).padStart(2, '0') + ' / PLANTS';
+
+    plants.forEach(function (plant) {
+      var row = el('article', 'plant');
+
+      var head = el('div', 'col');
+      var title = el('h3', null, plant.name || '');
+      if (String(plant.id || '').indexOf('demo-') === 0) {
+        title.appendChild(el('span', 'badge', '示例'));
+      }
+      head.appendChild(title);
+      head.appendChild(el('div', 'sub', [plant.category, plant.city].filter(Boolean).join(' · ')));
+      if (plant.address) head.appendChild(el('div', 'addr', plant.address));
+      row.appendChild(head);
+
+      var capacityCol = el('div', 'col');
+      capacityCol.appendChild(el('div', 'lbl', '产能'));
+      capacityCol.appendChild(el('p', null, plant.capacity || '待确认'));
+      if (plant.notes) capacityCol.appendChild(el('p', 'note', plant.notes));
+      row.appendChild(capacityCol);
+
+      var productsCol = el('div', 'col');
+      productsCol.appendChild(el('div', 'lbl', '产品'));
+      var ul = el('ul', 'prod');
+      (plant.products || []).forEach(function (item) {
+        var li = el('li');
+        li.appendChild(el('span', null, item.name || ''));
+        var unit = item.unit ? ' / ' + item.unit : '';
+        li.appendChild(el('span', 'p', (item.price || '') + unit));
+        ul.appendChild(li);
+      });
+      productsCol.appendChild(ul);
+      row.appendChild(productsCol);
+
+      var contactCol = el('div', 'col');
+      contactCol.appendChild(el('div', 'lbl', '联系'));
+      contactCol.appendChild(el('p', null, plant.contact || '待确认'));
+      row.appendChild(contactCol);
+
+      list.appendChild(row);
+    });
+
+    disclaim.hidden = !plants.some(function (p) {
+      return String(p.id || '').indexOf('demo-') === 0;
+    });
+  }
+
+  fetch('data/plants.json')
+    .then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(render)
+    .catch(function () {
+      list.textContent = '';
+      var note = el('p', 'fallback');
+      note.appendChild(document.createTextNode('工厂数据没取到。请直接看 '));
+      var link = el('a', null, 'data/plants.json');
+      link.href = 'data/plants.json';
+      note.appendChild(link);
+      note.appendChild(document.createTextNode('。'));
+      list.appendChild(note);
+      disclaim.hidden = true;
+    });
+})();
+</script>
+</body>
+</html>

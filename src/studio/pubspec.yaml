@@ -1,0 +1,20 @@
+name: qtplant_studio
+description: "量潮工厂工作台"
+publish_to: "none"
+version: 0.1.0-alpha.1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  http: ^1.2.0
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

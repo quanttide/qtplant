@@ -1,0 +1,42 @@
+name: Lite CI
+
+# 工厂 Lite（学员与顾客在手机上看的那一端）：构建、测试与 lint。
+# tag lite/* 先只做构建与测试产物，发 OSS/CDN 等域名定了再接。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/lite/**'
+      - '.github/workflows/lite.yml'
+    tags: ['lite/*']
+  pull_request:
+    paths:
+      - 'src/lite/**'
+      - '.github/workflows/lite.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/lite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - name: Lint
+        run: npm run lint --if-present
+      - name: Test
+        run: npm test --if-present
+      - name: Build
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qtplant-lite-dist
+          path: src/lite/dist
+          if-no-files-found: error

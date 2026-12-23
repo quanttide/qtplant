@@ -1,0 +1,448 @@
+/* 工厂中心 Lite：一列到底、手机竖屏优先的壳与页面样式 */
+
+/* ---------- 壳：内容中间滚，页签贴底 ---------- */
+.liteApp {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--bg);
+}
+
+.liteMain {
+  flex: 1;
+  padding: 18px 16px 20px;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pageHead h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+}
+
+.pageHeadTight h1 {
+  font-size: 1.3rem;
+}
+
+.pageLead {
+  margin: 3px 0 0;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+/* ---------- 底部页签 ---------- */
+.tabBar {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.94);
+  border-top: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+
+.tabItem {
+  display: flex;
+  min-height: 44px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 10px;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+}
+
+.tabItem.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+/* ---------- 工厂清单 ---------- */
+.plantList {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plantCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+
+.plantCard:active {
+  transform: scale(0.995);
+}
+
+.plantCardTop {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.plantName {
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.plantIntro {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.plantFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.plantCapacity {
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+/* ---------- 提示块（空态、出错） ---------- */
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px dashed var(--accent-line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.notice p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ---------- 工厂详情 ---------- */
+.backLink {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 4px 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.facts {
+  margin: 0;
+  padding: 2px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.83rem;
+}
+
+.fact:last-child {
+  border-bottom: none;
+}
+
+.fact dt {
+  color: var(--ink-soft);
+}
+
+.fact dd {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ---------- 下单表单 ---------- */
+.orderForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.orderHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.orderHead h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.orderGrid,
+.orderRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58px 70px 26px;
+  gap: 8px;
+  align-items: center;
+}
+
+.orderGrid {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+.orderInput {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.orderInput:focus {
+  border-color: var(--accent-line);
+}
+
+.orderInput::-webkit-outer-spin-button,
+.orderInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.orderInput[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+  text-align: center;
+}
+
+.rowRemove {
+  width: 26px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #f4eee8;
+  color: var(--ink-soft);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rowRemove:active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.orderActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.btnGhost {
+  min-height: 38px;
+  padding: 4px 6px;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.orderTotal {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.dueField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dueLabel {
+  flex: none;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.dueInput {
+  width: auto;
+  min-width: 0;
+  flex: 1;
+}
+
+/* 一屏只有一个主要按钮：实心、整行、48px */
+.btnPrimary {
+  min-height: 48px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  box-shadow: 0 4px 12px rgba(138, 74, 34, 0.18);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btnPrimary:disabled {
+  background: #cbb5a5;
+  box-shadow: none;
+}
+
+.btnBlock {
+  width: 100%;
+}
+
+.formError {
+  margin: 0;
+  color: var(--red);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.orderDone {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* ---------- 生产看板 ---------- */
+.boardList {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.boardRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.boardRow:last-child {
+  border-bottom: none;
+}
+
+.boardLabel {
+  flex: none;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.boardValue {
+  max-width: 66%;
+  font-size: clamp(1.9rem, 9.5vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+.boardValue small {
+  margin-left: 3px;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.boardEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  text-align: center;
+}
+
+.boardEmptyText {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* 桌面窄窗也别把内容拉满屏 */
+@media (min-width: 520px) {
+  .liteApp {
+    border-right: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+}

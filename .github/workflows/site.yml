@@ -1,0 +1,28 @@
+name: Site CI
+
+# 工厂中心宣传站：纯静态（无构建链），只核数据合法与页面在位。
+# paths 里带 workflow 自身：改 CI 也要能自验。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/site/**'
+      - '.github/workflows/site.yml'
+  pull_request:
+    paths:
+      - 'src/site/**'
+      - '.github/workflows/site.yml'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 校验 plants.json
+        run: python3 -c "import json;d=json.load(open('src/site/data/plants.json'));assert d, '空文件';print('工厂数', len(d))"
+      - name: 校验页面与规范在位
+        run: |
+          for f in src/site/index.html src/site/404.html src/site/data/schema.md src/site/README.md; do
+            test -s "$f" || { echo "缺文件：$f"; exit 1; }
+          done

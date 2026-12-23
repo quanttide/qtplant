@@ -1,0 +1,88 @@
+# 发布 lite：推送 lite/* tag（如 lite/v0.1.0-alpha.2）时构建并上传到 OSS 桶 qtplant-lite
+# （IaC 见 manifests/terraform/lite.tf），随后刷新 CDN（lite.plant.quanttide.com）。
+#
+# 链路：lite/* tag → Actions（npm ci → vite build，注入线上接口基址）→ OSS 桶（静态托管，私有）
+#   → CDN（lite.plant.quanttide.com，私有回源 + 泛域名证书）→ 手机浏览器
+#
+# 缓存策略：index.html 与 404 一律 no-cache（发版后不能拿旧壳）；assets/ 文件名带 hash，长期缓存。
+#
+# 所需 GitHub secrets：ALIYUN_ACCESS_KEY_ID / ALIYUN_ACCESS_KEY_SECRET（OSS 上传 + CDN 刷新）
+
+name: Deploy Lite
+
+on:
+  push:
+    tags:
+      - 'lite/**'
+
+concurrency:
+  group: deploy-lite
+  cancel-in-progress: true
+
+env:
+  OSS_BUCKET: qtplant-lite
+  OSS_ENDPOINT: oss-cn-hangzhou.aliyuncs.com
+  CDN_DOMAIN: lite.plant.quanttide.com
+  API_BASE: https://api.quanttide.com/qtplant
+
+jobs:
+  build-and-deploy:
+    name: Build Lite & Deploy to OSS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install
+        working-directory: src/lite
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+
+      - name: Build（注入线上接口基址）
+        working-directory: src/lite
+        run: |
+          VITE_QTPLANT_API_BASE_URL="${{ env.API_BASE }}" npm run build
+
+      - name: Setup ossutil
+        uses: manyuanrong/setup-ossutil@v3.0
+        with:
+          endpoint: ${{ env.OSS_ENDPOINT }}
+          access-key-id: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
+          access-key-secret: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
+
+      - name: Upload index & 404（no-cache）
+        run: |
+          ossutil cp src/lite/dist/index.html oss://${{ env.OSS_BUCKET }}/index.html -f --meta "Cache-Control:no-cache"
+          if [ -f src/lite/dist/404.html ]; then
+            ossutil cp src/lite/dist/404.html oss://${{ env.OSS_BUCKET }}/404.html -f --meta "Cache-Control:no-cache"
+          fi
+
+      - name: Upload assets（文件名带 hash，长缓存）
+        run: |
+          ossutil cp src/lite/dist/assets/ oss://${{ env.OSS_BUCKET }}/assets/ -r -f --meta "Cache-Control:public, max-age=31536000, immutable"
+
+      - name: Upload 其它静态文件
+        run: |
+          find src/lite/dist -maxdepth 1 -type f ! -name index.html ! -name 404.html -print0 \
+            | xargs -0 -r -I{} ossutil cp {} oss://${{ env.OSS_BUCKET }}/ -f --meta "Cache-Control:no-cache"
+
+      - name: Refresh CDN
+        run: |
+          pip install aliyun-python-sdk-cdn
+          python -c "
+          from aliyunsdkcore.client import AcsClient
+          from aliyunsdkcdn.request.v20180510.RefreshObjectCachesRequest import RefreshObjectCachesRequest
+          import os
+          cli = AcsClient(os.environ['ALIYUN_ACCESS_KEY_ID'], os.environ['ALIYUN_ACCESS_KEY_SECRET'], 'cn-hangzhou')
+          req = RefreshObjectCachesRequest()
+          req.set_ObjectPath('https://${{ env.CDN_DOMAIN }}/')
+          req.set_ObjectType('Directory')
+          cli.do_action_with_exception(req)
+          "
+        env:
+          ALIYUN_ACCESS_KEY_ID: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
+          ALIYUN_ACCESS_KEY_SECRET: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}

@@ -1,0 +1,80 @@
+# 发布 studio（Web 形态）：推送 studio/* tag（如 studio/v0.1.0-alpha.2）时构建 Flutter Web 并上传
+# 到 OSS 桶 qtplant-studio（IaC 见 manifests/terraform/studio.tf），随后刷新 CDN
+# （studio.plant.quanttide.com）。
+#
+# 链路：studio/* tag → Actions（flutter build web --release，注入线上接口基址）→ OSS 桶（私有）
+#   → CDN（studio.plant.quanttide.com，私有回源 + 独立证书）→ 浏览器 / 手机
+#
+# 缓存策略：Flutter Web 的 main.dart.js 文件名固定，整站一律 no-cache——否则发版后浏览器
+# 还拿旧壳，界面上看不出已经更新。
+#
+# 所需 GitHub secrets：ALIYUN_ACCESS_KEY_ID / ALIYUN_ACCESS_KEY_SECRET（OSS 上传 + CDN 刷新）
+
+name: Deploy Studio
+
+on:
+  push:
+    tags:
+      - 'studio/**'
+
+concurrency:
+  group: deploy-studio
+  cancel-in-progress: true
+
+env:
+  OSS_BUCKET: qtplant-studio
+  OSS_ENDPOINT: oss-cn-hangzhou.aliyuncs.com
+  CDN_DOMAIN: studio.plant.quanttide.com
+  API_BASE: https://api.quanttide.com/qtplant
+
+jobs:
+  build-and-deploy:
+    name: Build Studio Web & Deploy to OSS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # 钉版本（与 Studio CI 同版本，避免浮动 stable 与本地漂移）
+          flutter-version: 3.44.9
+          channel: stable
+          cache: true
+
+      - name: Pub get
+        working-directory: src/studio
+        run: flutter pub get
+
+      - name: Build web（注入线上接口基址）
+        working-directory: src/studio
+        run: |
+          flutter build web --release --dart-define=QTPLANT_API_BASE_URL="${{ env.API_BASE }}"
+
+      - name: Setup ossutil
+        uses: manyuanrong/setup-ossutil@v3.0
+        with:
+          endpoint: ${{ env.OSS_ENDPOINT }}
+          access-key-id: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
+          access-key-secret: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
+
+      - name: Upload build/web（整站 no-cache）
+        run: |
+          ossutil cp src/studio/build/web/ oss://${{ env.OSS_BUCKET }}/ -r -f --meta "Cache-Control:no-cache"
+
+      - name: Refresh CDN
+        run: |
+          pip install aliyun-python-sdk-cdn
+          python -c "
+          from aliyunsdkcore.client import AcsClient
+          from aliyunsdkcdn.request.v20180510.RefreshObjectCachesRequest import RefreshObjectCachesRequest
+          import os
+          cli = AcsClient(os.environ['ALIYUN_ACCESS_KEY_ID'], os.environ['ALIYUN_ACCESS_KEY_SECRET'], 'cn-hangzhou')
+          req = RefreshObjectCachesRequest()
+          req.set_ObjectPath('https://${{ env.CDN_DOMAIN }}/')
+          req.set_ObjectType('Directory')
+          cli.do_action_with_exception(req)
+          "
+        env:
+          ALIYUN_ACCESS_KEY_ID: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
+          ALIYUN_ACCESS_KEY_SECRET: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}

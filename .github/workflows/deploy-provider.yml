@@ -1,0 +1,129 @@
+# 发布 provider：推送 provider/* tag（如 provider/v0.1.0-alpha.2）时
+#   1) 跑质量闸（go vet / go test）
+#   2) 构建镜像并推到 ACR（不可变 tag：<版本>-<短 commit>）
+#   3) terraform apply（FC 函数 + RAM 角色，见 manifests/terraform/fc.tf），把新镜像换上去
+#
+# 前置：
+#   - ACR 仓库 quanttide/qtplant-provider 已由主账号创建（个人版，公开）
+#   - GitHub secrets：ALIYUN_ACCESS_KEY_ID / ALIYUN_ACCESS_KEY_SECRET、
+#     ALIYUN_ACR_REGISTRY / ALIYUN_ACR_USERNAME / ALIYUN_ACR_PASSWORD
+#   - FC 上跑的就是镜像里那份 /data/stores.json；改工厂要重发镜像
+#
+# 镜像 tag 必须带短 commit：FC 只认不可变 tag，同名 tag 不会让实例换镜像。
+
+name: Deploy Provider
+
+on:
+  push:
+    tags:
+      - 'provider/**'
+
+concurrency:
+  group: deploy-provider
+  cancel-in-progress: true
+
+env:
+  ACR_NAMESPACE: quanttide
+  PROVIDER_IMAGE: qtplant-provider
+  TF_STATE_BUCKET: quanttide-terraform-state
+  TF_STATE_KEY: terraform.tfstate
+  TF_WORKSPACE: qtplant
+
+jobs:
+  quality:
+    name: Vet & Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/provider
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: src/provider/go.mod
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test ./...
+
+  build:
+    name: Build & Push Image
+    runs-on: ubuntu-latest
+    needs: [quality]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve Image Tag
+        id: tag
+        run: |
+          VERSION="${GITHUB_REF_NAME#provider/}"
+          TAG="${VERSION}-${GITHUB_SHA::7}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "image=${{ secrets.ALIYUN_ACR_REGISTRY }}/${{ env.ACR_NAMESPACE }}/${{ env.PROVIDER_IMAGE }}:${TAG}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login to ACR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.ALIYUN_ACR_REGISTRY }}
+          username: ${{ secrets.ALIYUN_ACR_USERNAME }}
+          password: ${{ secrets.ALIYUN_ACR_PASSWORD }}
+
+      - name: Build and Push
+        uses: docker/build-push-action@v6
+        with:
+          # 构建上下文是仓库根：工厂数据（src/site/data/stores.json）随镜像进 /data/stores.json
+          context: .
+          file: src/provider/Dockerfile
+          push: true
+          provenance: false
+          sbom: false
+          # 版本注入二进制：/healthz 的 version 与镜像 tag 同源，免得两处对不上
+          build-args: |
+            VERSION=${{ steps.tag.outputs.version }}
+          tags: ${{ steps.tag.outputs.image }}
+
+  deploy:
+    name: Terraform Apply
+    runs-on: ubuntu-latest
+    needs: [build]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.9.8'
+
+      - name: Resolve Image Tag
+        id: tag
+        run: |
+          VERSION="${GITHUB_REF_NAME#provider/}"
+          echo "image=${{ secrets.ALIYUN_ACR_REGISTRY }}/${{ env.ACR_NAMESPACE }}/${{ env.PROVIDER_IMAGE }}:${VERSION}-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Terraform Init
+        working-directory: manifests/terraform
+        env:
+          ALICLOUD_ACCESS_KEY: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
+          ALICLOUD_SECRET_KEY: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
+        run: |
+          terraform init -input=false \
+            -backend-config="bucket=${{ env.TF_STATE_BUCKET }}" \
+            -backend-config="key=${{ env.TF_STATE_KEY }}" \
+            -backend-config="region=cn-hangzhou"
+          # 工作区由 job 级 env 的 TF_WORKSPACE 指定；再跑 workspace select 会报
+          # "The selected workspace is currently overridden using the TF_WORKSPACE" 并退出 1。
+
+      - name: Terraform Apply（只动 FC）
+        working-directory: manifests/terraform
+        env:
+          ALICLOUD_ACCESS_KEY: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
+          ALICLOUD_SECRET_KEY: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
+          TF_VAR_image: ${{ steps.tag.outputs.image }}
+        run: |
+          terraform apply -input=false -auto-approve -no-color \
+            -target=alicloud_ram_role.fc \
+            -target=alicloud_ram_role_policy_attachment.fc_vpc \
+            -target=alicloud_fcv3_function.this \
+            -target=alicloud_fcv3_trigger.http
